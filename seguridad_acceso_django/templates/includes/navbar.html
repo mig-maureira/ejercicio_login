@@ -1,0 +1,110 @@
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#inicio">
+            {% if request.user.is_authenticated %}
+            {{ request.user.username }}
+            {% else %}
+
+            {% endif %}</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link active" href="#inicio">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="#habilidades">Habilidades</a></li>
+                <li class="nav-item"><a class="nav-link" href="#proyectos">Proyectos</a></li>
+                <li class="nav-item" data-bs-toggle="modal" data-bs-target="#contactoModal" type="submit">
+                    <div class="nav-link active"> Contacto</div>
+                </li>
+                {% if request.user.is_authenticated %}
+
+                {% if request.user.is_superuser %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'admin:index' %}">Administrar</a>
+                </li>
+                {% endif %}
+
+                <li class="nav-item">
+                    <form action="{% url 'logout' %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link"
+                            style="background: transparent; border: none; cursor: pointer;">
+                            Cerrar Sesión
+                        </button>
+                    </form>
+                </li>
+
+                {% else %}
+
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="offcanvas" href="#offcanvaslogin" role="button"
+                        aria-controls="offcanvaslogin">
+                        Inicio de sesión
+                    </a>
+                </li>
+
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- OFF CANVAS -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvaslogin" aria-labelledby="offcanvasloginLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="offcanvasloginLabel">Offcanvas</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="username" class="form-label">Usuario</label>
+                <input type="text" name="username" class="form-control" id="username" required>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" name="password" class="form-control" id="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 mb-3">Entrar</button>
+        </form>
+
+        <p>¿No tienes cuenta? <a href="{% url 'register' %}">Regístrate</a></p>
+
+    </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal fade" id="contactoModal">
+    <div class="modal-dialog">
+        <div class="modal-content p-3">
+
+            <h3>Contacto</h3>
+
+            <form method="POST">
+                {% csrf_token %}
+                {{ form_contacto.as_p }}
+
+                <button type="submit" name="contacto_submit" class="btn btn-primary">
+                    Enviar
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="contactoOkModal">
+    <div class="modal-dialog">
+        <div class="modal-content p-3">
+            <h3>Mensaje enviado</h3>
+
+            <p><strong>Nombre:</strong> {{ data.nombre }}</p>
+            <p><strong>Correo:</strong> {{ data.correo }}</p>
+            <p class="text-break"><strong>Mensaje:</strong> {{ data.mensaje }}</p>
+
+        </div>
+    </div>
+</div>
